@@ -94,6 +94,8 @@ graphify-out/
 playwright-report/
 test-results/
 .playwright-mcp/
+/PID
+*.pid
 
 # ─── Desktop wrapper build output ───────────────────────────
 desktop/dist/

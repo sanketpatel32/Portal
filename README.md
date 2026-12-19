@@ -1,6 +1,6 @@
 # AuraFlow — Developer Utility Portal
 
-A self-hosted, cyberpunk-themed dashboard that bundles **16 developer tools** behind a single PIN-locked grid. One Bun server serves a Vite/React SPA and a WebSocket-realtime API; everything you reach for day-to-day — API testing, SQL/NoSQL clients, JSON tooling, a Kanban board, cron triggers, a password generator — lives one click away.
+AuraFlow brings **18 developer tools** together behind a single PIN. A Bun server hosts the React app, REST API and WebSocket connections.
 
 Live at **[portal.sanketpatel.online](https://portal.sanketpatel.online)**.
 
@@ -20,16 +20,18 @@ The portal is a grid of tiles. Each tile opens a full-screen tool. Some run enti
 | **Writing Agent** | Clean up the grammar, style and tone of text | Server |
 | **Kanban Board** | Drag-and-drop task board with a copyable To Do list | Server + WS |
 | **Cron Trigger** | Schedule API triggers and manage mock endpoints | Server |
-| **Time & Cal** | Clock, timer, alarm and calendar in one view | Server |
-| **Bookmark Manager** | Save and tag website links for quick recall | Server |
+| **Time & Cal** | Clock, timer, alarm, Pomodoro and calendar | Server |
+| **Bookmark** | Save and tag website links for quick recall | Server |
 | **Picker Wheel** | Spin a weighted wheel to pick a random option | Client-only |
-| **JSON Toolkit** | Format/minify JSON, encode Base64/URL, SHA-256/1/512 hashing | Client-only |
-| **Pomodoro** | Focus timer with automatic break cycling and a progress ring | Client-only |
-| **Regex Tester** | Test patterns with live match highlighting and capture groups | Client-only |
-| **Password Gen** | Cryptographically secure passwords with entropy strength meter | Client-only |
-| **Color Palette** | Color harmonies, HEX/RGB/HSL conversions, WCAG contrast checker | Client-only |
+| **Data Toolkit** | Format JSON, encode Base64 and URLs, hash data and decode JWTs | Client-only |
+| **Generators** | Generate passwords, UUIDs and NanoIDs | Client-only |
+| **Text Tools** | Test regular expressions and compare text | Client-only |
+| **Color & CSS** | Build palettes and gradients and check contrast | Client-only |
+| **Time Tools** | Convert timestamps and parse cron expressions | Client-only |
+| **Markdown** | Preview Markdown and copy HTML | Client-only |
+| **HTTP Codes** | Look up HTTP status codes | Client-only |
 
-**Client-only** tiles persist their state to `localStorage` and work offline.
+Bookmark a tile using its path, such as `/app/1/markdown-previewer`. Older links to `/app/2` and `/app/3` open Time & Cal and Bookmark. Unknown paths return to the grid.
 
 ---
 
@@ -37,7 +39,7 @@ The portal is a grid of tiles. Each tile opens a full-screen tool. Some run enti
 
 ```mermaid
 graph TD
-    Browser[Vite React SPA<br/>16 tiles, PIN-gated] <-->|REST + WebSocket| Server[Bun HTTP/WS Server]
+    Browser[Vite React SPA<br/>18 tiles, PIN-gated] <-->|REST + WebSocket| Server[Bun HTTP/WS Server]
     Server --> MongoDB[(MongoDB)]
     Server -->|on-demand| Postgres[(Postgres / MySQL / SQLite)]
     Server -.->|cron scheduler| Scheduler[Recurring + Cron Jobs]
@@ -54,7 +56,7 @@ graph TD
 ## 📂 Project Structure
 
 ```text
-MyApp/
+Portal/
 ├── package.json              # Root workspace: dev, build, lint, desktop scripts
 ├── dev.ts                    # Concurrent dev-server orchestrator
 ├── server/
@@ -71,7 +73,7 @@ MyApp/
 │   └── src/
 │       ├── App.tsx           # Portal grid + tile routing + PIN gate
 │       ├── env.ts            # Runtime API/WS URL resolution
-│       ├── components/        # One file per tile (16 components)
+│       ├── components/        # Tile components and shared UI
 │       ├── components/ui/     # Shared primitives: AppButton, AppInput, icons…
 │       ├── hooks/             # usePersistentState, useAuthHeaders…
 │       └── lib/               # utils, audio, form-validation, ui-classes
@@ -109,6 +111,7 @@ The single Bun process then serves the API, WebSocket, *and* the static SPA on o
 ### Other scripts
 ```bash
 bun run lint          # biome check
+bun test tests/app-navigation.test.ts  # tile links and browser history
 bun run check-types   # tsc on server + client
 bun run format        # biome format --write
 ```

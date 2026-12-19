@@ -39,45 +39,28 @@ function isValidSubappId(value: string): value is AppOneSubappId {
 }
 
 export function parseNavigationFromPath(pathname: string): AppNavigation {
-	const path = pathname.replace(/^\//, "");
-	if (!path) {
-		return { activeApp: null, activeSubapp: null };
+	const parts = pathname.split("/").filter(Boolean);
+	const home = { activeApp: null, activeSubapp: null };
+	if (parts[0] !== "app") return home;
+
+	if (parts.length === 3 && parts[1] === "1" && isValidSubappId(parts[2])) {
+		return { activeApp: 1, activeSubapp: parts[2] };
 	}
 
-	const parts = path.split("/").filter(Boolean);
-	if (parts[0] !== "app") {
-		return { activeApp: null, activeSubapp: null };
+	// Only bare legacy bookmarks map to a tile.
+	if (parts.length === 2 && (parts[1] === "2" || parts[1] === "3")) {
+		return { activeApp: 1, activeSubapp: LEGACY_APP_TO_SUBAPP[Number(parts[1])] };
 	}
 
-	const appNum = Number(parts[1]);
-	if (!Number.isInteger(appNum) || appNum < 1) {
-		return { activeApp: null, activeSubapp: null };
-	}
-
-	const subappId = parts[2];
-	if (subappId && isValidSubappId(subappId)) {
-		return { activeApp: appNum, activeSubapp: subappId };
-	}
-
-	// Legacy /app/2 or /app/3 (no subapp segment) → redirect to the new tile.
-	if (LEGACY_APP_TO_SUBAPP[appNum]) {
-		return { activeApp: 1, activeSubapp: LEGACY_APP_TO_SUBAPP[appNum] };
-	}
-
-	return { activeApp: appNum, activeSubapp: null };
+	return home;
 }
 
 export function navigationToPath(
 	activeApp: number | null,
 	activeSubapp: AppOneSubappId | null,
 ): string {
-	if (activeApp === null) {
-		return "/";
-	}
-	if (activeSubapp) {
-		return `/app/${activeApp}/${activeSubapp}`;
-	}
-	return `/app/${activeApp}`;
+	if (activeApp === null || !activeSubapp) return "/";
+	return `/app/${activeApp}/${activeSubapp}`;
 }
 
 export function updateNavigationPath(
@@ -91,8 +74,14 @@ export function updateNavigationPath(
 	}
 
 	const url = `${next}${window.location.search}`;
-	if (replace) {
-		window.history.replaceState(null, "", url);
+	// A bookmark or popstate already points at this view. Rewriting the URL
+	// must not add another entry or discard the browser's forward history.
+	const current = parseNavigationFromPath(window.location.pathname);
+	if (
+		replace ||
+		(current.activeApp === activeApp && current.activeSubapp === activeSubapp)
+	) {
+		window.history.replaceState(window.history.state, "", url);
 	} else {
 		window.history.pushState(null, "", url);
 	}
