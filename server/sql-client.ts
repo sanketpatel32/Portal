@@ -202,7 +202,7 @@ function rowsToResult(
     return clean;
   });
 
-  const columns = limited.length > 0 ? Object.keys(limited[0]) : rows[0] ? Object.keys(rows[0]) : [];
+  const columns = Object.keys(limited[0] ?? rows[0] ?? {});
 
   return {
     columns,
@@ -298,7 +298,7 @@ function looksLikeSslError(message: string): boolean {
 }
 
 function withForcedSsl(connectionString: string, dialect: SqlDialect): string {
-  const [base, query = ""] = connectionString.split("?");
+  const [base = "", query = ""] = connectionString.split("?");
   const params = new URLSearchParams(query);
 
   if (dialect === "postgres") {
@@ -371,7 +371,7 @@ export async function listSqlSchema(connectionString: string): Promise<{
   if (dialect === "mysql") {
     const conn = await mysql.createConnection(effective);
     try {
-      const [rows] = await conn.query<Array<{ name: string; type: string }>>("SHOW FULL TABLES");
+      const [rows] = await conn.query<mysql.RowDataPacket[]>("SHOW FULL TABLES");
       const tables = rows.map((row) => {
         const values = Object.values(row);
         return { name: String(values[0]), type: String(values[1] || "TABLE") };
@@ -385,7 +385,7 @@ export async function listSqlSchema(connectionString: string): Promise<{
   const db = new Database(sqlitePath(effective), { readonly: true });
   try {
     const rows = db
-      .query<{ name: string; type: string }>(
+      .query<SqlSchemaItem, []>(
         "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY name"
       )
       .all();

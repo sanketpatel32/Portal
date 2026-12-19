@@ -29,7 +29,7 @@ function normalizeMongoUri(uri: string): string {
 
 /** Returns true if the URI points at this app's own MongoDB (must not be used by NoSQL client). */
 export function isAppMongoUri(uri: string): boolean {
-  return normalizeMongoUri(uri) === normalizeMongoUri(env.MONGODB_URI);
+  return !!env.MONGODB_URI && normalizeMongoUri(uri) === normalizeMongoUri(env.MONGODB_URI);
 }
 
 /**

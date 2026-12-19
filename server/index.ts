@@ -38,7 +38,7 @@ function resolveClientDist(): string {
 		// (the layout the desktop wrapper actually uses).
 		join(execDir, "resources", "app.asar.unpacked", "resources", "client", "dist"),
 		join(process.cwd(), "client", "dist"), // honour explicit CWD
-	];
+	] as const;
 	for (const c of candidates) {
 		if (existsSync(join(c, "index.html"))) return c;
 	}
@@ -242,6 +242,7 @@ async function serveStaticAsset(url: URL, req: Request): Promise<Response | null
 connectDB();
 
 const server = Bun.serve({
+  ...(process.env.DESKTOP_MODE === "1" ? { hostname: "127.0.0.1" } : {}),
   port: env.PORT,
   async fetch(req, server) {
     const url = new URL(req.url);
@@ -417,7 +418,7 @@ function shutdown(signal: string) {
   shuttingDown = true;
   console.log(`[shutdown] Received ${signal}. Draining connections...`);
 
-  server.stop(true, 2000); // stop accepting new conns, wait ≤2s for active ones
+  void server.stop(true);
   clearInterval(metricsIntervalId); // stop the metrics broadcast loop
   stopScheduler();
   closeDB(); // checkpoint WAL + release the SQLite file handle

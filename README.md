@@ -111,7 +111,7 @@ The single Bun process then serves the API, WebSocket, *and* the static SPA on o
 ### Other scripts
 ```bash
 bun run lint          # biome check
-bun test tests/app-navigation.test.ts  # tile links and browser history
+bun test tests/        # navigation, MongoDB configuration and scheduling
 bun run check-types   # tsc on server + client
 bun run format        # biome format --write
 ```
@@ -159,11 +159,14 @@ This keeps the portal a private single-user console — appropriate for a person
 A self-contained desktop wrapper lives in `desktop/`. It bundles the Bun-compiled server with the built client into an Electron shell — no Bun or Node install required on the target machine.
 
 ```bash
-bun install               # picks up the desktop workspace
+bun install --frozen-lockfile
+bun install --cwd desktop --frozen-lockfile # the Electron project has separate dependencies
 bun run desktop:verify    # build + typecheck + smoke-test (no packaging)
 bun run desktop:dev       # run from source (compiles server, builds client, launches Electron)
 bun run desktop:build     # NSIS installer + portable .exe in desktop/release/
 ```
+
+Desktop mode listens on `127.0.0.1`. The verification command uses temporary data and checks both the built page and the API’s response to a request without a token.
 
 **Runtime files** (under Electron's `userData` dir):
 - `server.log` — server stdout/stderr

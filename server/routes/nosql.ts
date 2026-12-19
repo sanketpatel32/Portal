@@ -122,7 +122,7 @@ export async function handleNosql(ctx: RouteContext): Promise<Response | null> {
     }
 
     const nosqlCollectionsMatch = url.pathname.match(/^\/api\/nosql\/databases\/([^/]+)\/collections$/);
-    if (nosqlCollectionsMatch && req.method === "GET") {
+    if (nosqlCollectionsMatch?.[1] && req.method === "GET") {
       const dbName = decodeURIComponent(nosqlCollectionsMatch[1]);
       try {
         const collections = await listCollections(uri, dbName);
@@ -132,7 +132,7 @@ export async function handleNosql(ctx: RouteContext): Promise<Response | null> {
       }
     }
 
-    if (nosqlCollectionsMatch && req.method === "POST") {
+    if (nosqlCollectionsMatch?.[1] && req.method === "POST") {
       const dbName = decodeURIComponent(nosqlCollectionsMatch[1]);
       try {
         const parsed = await parseJsonBody(req, resourceNameSchema);
@@ -147,7 +147,7 @@ export async function handleNosql(ctx: RouteContext): Promise<Response | null> {
     }
 
     const nosqlDocumentsMatch = url.pathname.match(/^\/api\/nosql\/databases\/([^/]+)\/collections\/([^/]+)\/documents$/);
-    if (nosqlDocumentsMatch && req.method === "GET") {
+    if (nosqlDocumentsMatch?.[1] && nosqlDocumentsMatch[2] && req.method === "GET") {
       const dbName = decodeURIComponent(nosqlDocumentsMatch[1]);
       const colName = decodeURIComponent(nosqlDocumentsMatch[2]);
       try {
@@ -163,7 +163,7 @@ export async function handleNosql(ctx: RouteContext): Promise<Response | null> {
       }
     }
 
-    if (nosqlDocumentsMatch && req.method === "POST") {
+    if (nosqlDocumentsMatch?.[1] && nosqlDocumentsMatch[2] && req.method === "POST") {
       const dbName = decodeURIComponent(nosqlDocumentsMatch[1]);
       const colName = decodeURIComponent(nosqlDocumentsMatch[2]);
       try {
@@ -179,7 +179,7 @@ export async function handleNosql(ctx: RouteContext): Promise<Response | null> {
     }
 
     const nosqlDocumentSingleMatch = url.pathname.match(/^\/api\/nosql\/databases\/([^/]+)\/collections\/([^/]+)\/documents\/([^/]+)$/);
-    if (nosqlDocumentSingleMatch) {
+    if (nosqlDocumentSingleMatch?.[1] && nosqlDocumentSingleMatch[2] && nosqlDocumentSingleMatch[3]) {
       const dbName = decodeURIComponent(nosqlDocumentSingleMatch[1]);
       const colName = decodeURIComponent(nosqlDocumentSingleMatch[2]);
       const docId = nosqlDocumentSingleMatch[3];

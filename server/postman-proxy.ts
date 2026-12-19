@@ -93,7 +93,7 @@ export async function executeProxyRequest(req: ProxyRequest): Promise<ProxyRespo
 
   const hasBody = ["POST", "PUT", "PATCH", "DELETE"].includes(method);
   const trimmedBody = req.body?.trim();
-  let bodyPayload: BodyInit | null = null;
+  let bodyPayload: string | null = null;
   if (hasBody && trimmedBody) {
     if (!headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");

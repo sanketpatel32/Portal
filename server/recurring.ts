@@ -129,7 +129,8 @@ export async function syncRecurringExpensesThrottled(): Promise<number> {
 
 function parseMonthParam(month: string | null): { year: number; monthIndex: number; label: string } | null {
   if (!month || !/^\d{4}-\d{2}$/.test(month)) return null;
-  const [year, monthNum] = month.split("-").map(Number);
+  const year = Number(month.slice(0, 4));
+  const monthNum = Number(month.slice(5));
   if (monthNum < 1 || monthNum > 12) return null;
   return {
     year,

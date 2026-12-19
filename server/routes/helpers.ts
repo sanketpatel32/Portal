@@ -53,7 +53,7 @@ export function updateFailureResponse(req: Request, err: unknown): Response {
 
 export function publishDeleteSuccess(
   req: Request,
-  server: Bun.Server,
+  server: Bun.Server<unknown>,
   options: { activityType: string; id: string; message: string }
 ): Response {
   server.publish(

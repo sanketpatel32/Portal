@@ -109,8 +109,6 @@ function cacheKey(profile: MatchProfile, options: MatchOptions): string {
       userLanguages: [...profile.userLanguages].sort(),
       userFrameworks: [...profile.userFrameworks].sort(),
       userDomains: [...profile.userDomains].sort(),
-      userDifficultyLevel: profile.userDifficultyLevel,
-      userAvailableHoursPerWeek: profile.userAvailableHoursPerWeek,
       preferredContributionTypes: [...profile.preferredContributionTypes].sort(),
     },
     options: {
@@ -188,12 +186,10 @@ async function runWithConcurrency<T, R>(
   fn: (item: T) => Promise<R>,
 ): Promise<R[]> {
   const results = new Array<R | undefined>(items.length);
-  let cursor = 0;
+  const pending = items.entries();
   const workers = Array.from({ length: Math.max(1, concurrency) }, async () => {
-    while (true) {
-      const idx = cursor++;
-      if (idx >= items.length) return;
-      results[idx] = await fn(items[idx]);
+    for (const [idx, item] of pending) {
+      results[idx] = await fn(item);
     }
   });
   await Promise.all(workers);

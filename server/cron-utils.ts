@@ -6,7 +6,7 @@ function parseCronField(field: string, min: number, max: number): number[] {
     return Array.from(new Set(field.split(',').flatMap(f => parseCronField(f, min, max))));
   }
   if (field.includes('/')) {
-    const [range, stepStr] = field.split('/');
+    const [range = "", stepStr = ""] = field.split('/');
     const step = parseInt(stepStr, 10);
     const values = parseCronRange(range, min, max);
     return values.filter((_, idx) => idx % step === 0);
@@ -20,7 +20,7 @@ function parseCronRange(range: string, min: number, max: number): number[] {
   }
   if (range.includes('-')) {
     const [start, end] = range.split('-').map(Number);
-    if (Number.isNaN(start) || Number.isNaN(end) || start < min || end > max || start > end) {
+    if (start === undefined || end === undefined || Number.isNaN(start) || Number.isNaN(end) || start < min || end > max || start > end) {
       return [];
     }
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);

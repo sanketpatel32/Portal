@@ -160,11 +160,11 @@ async function postGoogleTokenRequest(body: URLSearchParams, errorLabel: string)
     body: body.toString(),
   });
 
-  const data = await res.json();
+  const data = (await res.json()) as TokenResponse & { error_description?: string; error?: string };
   if (!res.ok) {
     throw new Error(data.error_description || data.error || errorLabel);
   }
-  return data as TokenResponse;
+  return data;
 }
 
 async function exchangeCodeForTokens(code: string): Promise<TokenResponse> {
@@ -287,7 +287,7 @@ export async function listGoogleCalendarEvents(days = 7): Promise<GoogleCalendar
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
-  const data = await res.json();
+  const data = (await res.json()) as { items?: unknown; error?: { message?: string } };
   if (!res.ok) {
     throw new Error(data.error?.message || "Failed to fetch calendar events");
   }
@@ -357,7 +357,7 @@ async function mutateGoogleCalendarEvent(
     body: JSON.stringify(body),
   });
 
-  const data = await res.json();
+  const data = (await res.json()) as { id?: unknown; error?: { message?: string } };
   if (!res.ok) {
     throw new Error(data.error?.message || errorLabel);
   }
@@ -400,7 +400,7 @@ export async function deleteGoogleCalendarEvent(eventId: string): Promise<void> 
   });
 
   if (!res.ok && res.status !== 404 && res.status !== 410) {
-    const data = await res.json().catch(() => ({}));
+    const data = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
     throw new Error(data.error?.message || "Failed to delete calendar event");
   }
 }

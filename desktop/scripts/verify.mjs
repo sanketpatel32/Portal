@@ -9,7 +9,7 @@
 // 5. Tear the server down cleanly.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -129,6 +129,7 @@ await step("smoke-test the compiled server", async () => {
 	// Strip Windows process.env down to what the Bun-compiled server needs.
 	// Full process.env (with many OneDrive / Git / VS Code entries) occasionally
 	// confuses the binary's stdio handle inheritance on Windows.
+	const dataDir = mkdtempSync(join(tmpdir(), "auraflow-verify-"));
 	const env = {
 		PATH: process.env.PATH,
 		SystemRoot: process.env.SystemRoot,
@@ -142,13 +143,13 @@ await step("smoke-test the compiled server", async () => {
 		PORT: String(port),
 		PIN: "verify-pin",
 		DESKTOP_MODE: "1",
-		AURAFLOW_DATA_DIR: join(tmpdir(), `auraflow-verify-${port}`),
+		AURAFLOW_DATA_DIR: dataDir,
 		SERVER_PUBLIC_URL: `http://127.0.0.1:${port}`,
 		CLIENT_URL: `http://127.0.0.1:${port}`,
 	};
 
 	console.log(`[verify] spawning ${serverBin} on port ${port}`);
-	const child = spawn(serverBin, [], { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+	const child = spawn(serverBin, [], { cwd: dataDir, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
 
 	let serverOutput = "";
 	child.stdout?.on("data", (b) => {
@@ -198,7 +199,7 @@ await step("smoke-test the compiled server", async () => {
 		// exists) — both responses confirm the HTTP loop is alive.
 		const spaStatus = await httpGetStatus(`${actualBase}/`);
 		if (spaStatus > 0) {
-			apiOk = true;
+			apiOk = (await httpGetStatus(`${actualBase}/api/verify-token`)) === 401;
 			const spaBody = await httpGetBody(`${actualBase}/`);
 			spaOk = spaStatus === 200 && spaBody.toLowerCase().includes("<!doctype html>");
 			break;
@@ -212,8 +213,12 @@ await step("smoke-test the compiled server", async () => {
 		try { child.kill("SIGKILL"); } catch { /* already gone */ }
 	}
 
+	if (child.exitCode !== null || child.signalCode !== null) {
+		rmSync(dataDir, { recursive: true, force: true, maxRetries: 3 });
+	}
+
 	if (!apiOk) {
-		console.error(`✗ server never answered HTTP requests`);
+		console.error(`✗ expected HTTP 401 from /api/verify-token without a token`);
 		console.error("--- server output ---");
 		console.error(serverOutput);
 		return false;
@@ -224,7 +229,7 @@ await step("smoke-test the compiled server", async () => {
 		console.error(serverOutput);
 		return false;
 	}
-	console.log(`[verify] / → 200, SPA bundle served`);
+	console.log(`[verify] / → 200, SPA bundle served, unauthenticated /api/verify-token → 401`);
 	return true;
 });
 
